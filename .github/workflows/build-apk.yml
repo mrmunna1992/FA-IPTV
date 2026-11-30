@@ -17,20 +17,35 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Extract ZIP
+        run: |
+          unzip -q FA_IPTV_Mobile_Build_Project.zip -d extracted
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      - name: Find Android Project
+        id: project
+        run: |
+          DIR=$(find extracted -name settings.gradle -printf '%h\n' | head -n 1)
+          if [ -z "$DIR" ]; then
+            echo "Android project not found"
+            exit 1
+          fi
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Project found: $DIR"
+
       - name: Build APK
         uses: gradle/gradle-build-action@v3
         with:
           gradle-version: '8.9'
-          arguments: -p FA_IPTV_Android_Project assembleDebug
+          arguments: -p extracted/FA_IPTV_Android_Project assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FA-IPTV-APK
-          path: FA_IPTV_Android_Project/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/FA_IPTV_Android_Project/app/build/outputs/apk/debug/app-debug.apk

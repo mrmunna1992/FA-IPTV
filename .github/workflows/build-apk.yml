@@ -42,7 +42,7 @@ jobs:
         uses: gradle/gradle-build-action@v3
         with:
           gradle-version: '8.9'
-          arguments: -p extracted/FA_IPTV_Android_Project assembleDebug
+          arguments: -p ${{ steps.project.outputs.dir }} assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
